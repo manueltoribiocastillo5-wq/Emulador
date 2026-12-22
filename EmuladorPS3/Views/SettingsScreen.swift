@@ -11,6 +11,7 @@ struct SettingsScreen: View {
     @AppStorage("bilinear") private var bilinear = true
     @AppStorage("frameskip") private var frameskip = 0
     @AppStorage("resolutionScale") private var resolutionScale = 1.0
+    @AppStorage("stretchScreen") private var stretchScreen = true
     @AppStorage("ppuDecoder") private var ppuDecoder = "Recompiler"
     @AppStorage("spuDecoder") private var spuDecoder = "Recompiler"
 
@@ -28,6 +29,7 @@ struct SettingsScreen: View {
                 }
 
                 Section("Vídeo y rendimiento (RSX)") {
+                    Toggle("Estirar pantalla (ajustar al celular)", isOn: $stretchScreen)
                     Toggle("Mostrar FPS", isOn: $showFPS)
                     Toggle("Filtrado bilineal", isOn: $bilinear)
                     Picker("Escala de resolución", selection: $resolutionScale) {

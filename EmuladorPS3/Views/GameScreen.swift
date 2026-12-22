@@ -13,6 +13,7 @@ struct GameScreen: View {
     @AppStorage("showFPS") private var showFPS = true
     @AppStorage("showControls") private var showControls = true
     @AppStorage("resolutionScale") private var resolutionScale = 1.0
+    @AppStorage("stretchScreen") private var stretchScreen = true
     @AppStorage("bilinear") private var bilinear = true
     @AppStorage("frameskip") private var frameskip = 0
     @AppStorage("gameAudio") private var gameAudio = true
@@ -24,34 +25,36 @@ struct GameScreen: View {
             ZStack {
                 Color.black.ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    // Pantalla principal 16:9 (salida RSX futura)
-                    ZStack {
-                        Color(red: 0.02, green: 0.028, blue: 0.05)
-                        VStack(spacing: 10) {
-                            Image(systemName: "gamecontroller.fill")
-                                .font(.system(size: 36))
-                                .foregroundStyle(Color.ps3Accent)
-                            Text("Motor PS3 (RSX/Cell) no conectado")
-                                .font(.headline)
-                            Text("La biblioteca y los controles DualShock 3 están listos. Última entrada: \(core.lastInput)")
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.65))
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: 380)
-                        }
-                        .padding()
+                // Pantalla principal (estirada a pantalla completa o 16:9 ajustada)
+                ZStack {
+                    Color(red: 0.02, green: 0.028, blue: 0.05)
+                    VStack(spacing: 10) {
+                        Image(systemName: "gamecontroller.fill")
+                            .font(.system(size: 36))
+                            .foregroundStyle(Color.ps3Accent)
+                        Text("Motor PS3 (RSX/Cell) no conectado")
+                            .font(.headline)
+                        Text("La biblioteca y los controles DualShock 3 están listos. Última entrada: \(core.lastInput)")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.65))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: 380)
                     }
-                    .aspectRatio(16 / 9, contentMode: .fit)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 38)
+                    .padding()
+                }
+                .aspectRatio(stretchScreen ? nil : (16 / 9), contentMode: stretchScreen ? .fill : .fit)
+                .frame(
+                    width: stretchScreen ? geo.size.width : nil,
+                    height: stretchScreen ? geo.size.height : nil
+                )
+                .ignoresSafeArea(edges: stretchScreen ? .all : [])
 
-                    Spacer(minLength: 4)
-
-                    if showControls {
+                if showControls {
+                    VStack {
+                        Spacer(minLength: 4)
                         dualShock3Controls
                             .padding(.horizontal, 16)
-                            .padding(.bottom, 12)
+                            .padding(.bottom, 10)
                     }
                 }
 
