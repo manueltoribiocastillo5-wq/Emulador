@@ -3,246 +3,251 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Emulador PS3 · XMB</title>
+<title>PS3 Emulator · XMB</title>
 <style>
   :root {
     --ctrl-scale: 1;
-    --ctrl-opacity: 0.72;
-    --accent: #7aa7ff;
-    --xmb-text: #f3f7ff;
-    --xmb-muted: rgba(230, 240, 255, 0.65);
+    --ctrl-opacity: 0.78;
+    --tri: #40d99f;
+    --cir: #ff5f6d;
+    --sq: #d97bff;
+    --crs: #5ea0ff;
+    --glow: #78b3ff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #020814; color: var(--xmb-text);
+    background: #030b1a; color: #f4f8ff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
   }
   .hidden { display: none !important; }
 
-  /* PS3 XMB animated wave background */
+  /* Lightweight GPU-accelerated PS3 XMB wave background */
   .xmb-bg {
     position: fixed; inset: 0; z-index: 0; overflow: hidden;
-    background: linear-gradient(160deg, #00112e 0%, #010918 45%, #00040c 100%);
+    background: radial-gradient(circle at 70% 25%, #164482 0%, #071b3d 42%, #020814 100%);
   }
   .wave {
-    position: absolute; left: -25%; width: 150%; height: 55%;
-    border-radius: 46%;
-    background: linear-gradient(90deg, rgba(60,120,255,.04), rgba(140,190,255,.22), rgba(60,120,255,.04));
-    filter: blur(18px);
-    animation: drift 14s ease-in-out infinite alternate;
+    position: absolute; left: -20%; width: 140%; height: 42%;
+    border-radius: 50%;
+    border-top: 2px solid rgba(160, 210, 255, 0.35);
+    background: linear-gradient(180deg, rgba(110, 175, 255, 0.14) 0%, rgba(10, 35, 80, 0) 100%);
+    will-change: transform;
+    animation: drift 16s ease-in-out infinite alternate;
   }
-  .wave.w1 { top: 28%; transform: rotate(-6deg); }
-  .wave.w2 { top: 38%; opacity: .65; animation-duration: 18s; animation-direction: alternate-reverse; }
-  .wave.w3 { top: 48%; opacity: .45; animation-duration: 22s; }
+  .wave.w1 { top: 32%; }
+  .wave.w2 { top: 40%; opacity: .75; animation-duration: 21s; animation-direction: alternate-reverse; }
+  .wave.w3 { top: 48%; opacity: .5; animation-duration: 26s; }
   @keyframes drift {
-    from { transform: translateX(-6%) rotate(-5deg) scaleY(1); }
-    to { transform: translateX(6%) rotate(3deg) scaleY(1.18); }
+    from { transform: translate3d(-4%, 0, 0) rotate(-3deg); }
+    to { transform: translate3d(4%, -10px, 0) rotate(2deg); }
   }
 
-  /* XMB SHELL */
+  /* XMB HOME */
   #xmbView {
     position: fixed; inset: 0; z-index: 2;
     display: flex; flex-direction: column;
-    padding: 14px 18px 20px;
+    padding: 10px 14px 12px;
   }
   .xmb-topbar {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; color: var(--xmb-muted); letter-spacing: 0.4px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: rgba(235, 244, 255, .9);
   }
-  .ps3-brand {
-    font-weight: 300; letter-spacing: 4px; font-size: 14px; color: #fff;
-    text-shadow: 0 0 12px rgba(120,170,255,.65);
+  .brand { font-weight: 800; letter-spacing: 2px; font-size: 13px; }
+  .brand span { font-weight: 300; letter-spacing: 1px; opacity: .75; font-size: 10px; margin-left: 4px; }
+  .status-pill {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; opacity: .9; letter-spacing: .4px;
   }
-  .xmb-clock { font-variant-numeric: tabular-nums; }
 
-  /* Horizontal Category Bar */
   .xmb-categories {
-    margin-top: 28px;
+    margin: 18px auto 12px; width: 100%; max-width: 560px;
     display: flex; align-items: center; justify-content: space-around;
-    max-width: 680px; width: 100%; align-self: center;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255,255,255,.12);
   }
   .xmb-cat {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    cursor: pointer; opacity: 0.52; transition: all .2s ease;
-    padding: 6px 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    opacity: .55; cursor: pointer; transition: transform .18s ease, opacity .18s ease;
   }
-  .xmb-cat .ico {
-    font-size: 26px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6));
-  }
-  .xmb-cat .lbl { font-size: 11px; font-weight: 600; letter-spacing: .4px; }
+  .xmb-cat .ico { font-size: 26px; filter: drop-shadow(0 0 8px rgba(120, 180, 255, .25)); }
+  .xmb-cat .lbl { font-size: 10px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
   .xmb-cat.active {
-    opacity: 1; transform: scale(1.14);
-    text-shadow: 0 0 16px rgba(130,185,255,.95);
+    opacity: 1; transform: scale(1.12);
+    filter: drop-shadow(0 0 12px rgba(140, 200, 255, .95));
   }
 
-  /* Vertical Items List */
-  .xmb-list-wrap {
-    flex: 1; max-width: 680px; width: 100%; align-self: center;
-    overflow-y: auto; padding: 18px 4px 24px;
+  /* Translucent vertical list card matching mockup */
+  .xmb-card {
+    width: 100%; max-width: 430px; margin: 0 auto;
+    flex: 1; min-height: 0; overflow-y: auto;
+    background: rgba(8, 22, 46, .58);
+    border: 1px solid rgba(130, 185, 255, .28);
+    border-radius: 16px;
+    padding: 8px;
+    backdrop-filter: blur(10px);
   }
   .xmb-item {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 16px; margin-bottom: 10px;
-    border-radius: 14px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(10px);
-    cursor: pointer; transition: transform .15s ease, background .15s ease;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 6px;
+    border: 1px solid transparent; cursor: pointer;
   }
-  .xmb-item:active { transform: scale(0.98); background: rgba(120,170,255,.22); }
-  .xmb-item-ico {
-    width: 44px; height: 44px; border-radius: 12px;
-    background: rgba(122,167,255,.18);
-    display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+  .xmb-item.featured, .xmb-item:active {
+    background: rgba(90, 155, 255, .22);
+    border-color: rgba(130, 200, 255, .75);
+    box-shadow: 0 0 14px rgba(100, 175, 255, .22);
   }
-  .xmb-item-info { flex: 1; min-width: 0; }
-  .xmb-item-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .xmb-item-sub { font-size: 12px; color: var(--xmb-muted); margin-top: 2px; }
+  .xmb-ico {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(120, 180, 255, .18);
+    display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  }
+  .xmb-info { flex: 1; min-width: 0; }
+  .xmb-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xmb-sub { font-size: 11px; color: rgba(220, 235, 255, .65); margin-top: 2px; }
   .xmb-del {
-    background: rgba(255,80,80,.18); color: #ff8e8e; border: 1px solid rgba(255,80,80,.3);
-    border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer;
+    background: rgba(255, 80, 95, .2); color: #ff9aa3;
+    border: 1px solid rgba(255, 80, 95, .35);
+    border-radius: 8px; padding: 4px 8px; font-size: 10px; cursor: pointer;
   }
 
-  /* Download progress card */
+  /* Download card */
   .dl-card {
-    background: rgba(10,25,55,.85); border: 1px solid rgba(122,167,255,.45);
-    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    max-width: 430px; width: 100%; margin: 0 auto 8px;
+    background: rgba(10, 28, 60, .88); border: 1px solid rgba(120, 180, 255, .5);
+    border-radius: 12px; padding: 10px 12px;
   }
-  .dl-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-  .dl-pct { font-family: ui-monospace, Menlo, monospace; color: var(--accent); }
-  .dl-bar-bg { width: 100%; height: 9px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
-  .dl-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4d73ff, #8ec5ff); transition: width .12s linear; }
-  .dl-cancel { background: none; border: none; color: #ff8080; font-size: 12px; font-weight: 700; padding-top: 6px; cursor: pointer; }
+  .dl-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .dl-bar-bg { height: 8px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+  .dl-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4d73ff, #8ec5ff); }
 
   /* FULL SCREEN GAME VIEW */
   #gameScreen {
     position: fixed; inset: 0; z-index: 10; background: #000;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 8px 10px 10px; overflow: hidden;
+    padding: 8px 10px 8px;
   }
   .rsx-screen {
-    position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0;
-    background: radial-gradient(circle at 50% 42%, #0e2046 0%, #030712 75%);
+    position: fixed; inset: 0; z-index: 0;
+    background: radial-gradient(circle at 60% 35%, #123466 0%, #030a18 72%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 18px; gap: 8px;
+    text-align: center; padding: 16px; gap: 6px;
   }
   .rsx-screen.fitted {
-    position: relative; width: 100%; max-width: 720px; height: auto;
-    aspect-ratio: 16 / 9; margin: auto; border-radius: 12px;
-    border: 1px solid rgba(122,167,255,.3);
+    position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9;
+    margin: auto; border-radius: 12px; border: 1px solid rgba(120,180,255,.35);
   }
-  .rsx-badge {
-    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
-    color: #9ec0ff; background: rgba(77,115,255,.18);
-    padding: 4px 12px; border-radius: 999px;
+  .hud, .ds3-overlay, .bottom-actions { position: relative; z-index: 3; }
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700;
   }
-  .rsx-title { font-size: 16px; font-weight: 700; }
-  .rsx-input { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #cfe0ff; }
-
-  .game-hud, .controls-wrap { position: relative; z-index: 2; }
-  .game-hud {
-    display: flex; align-items: center; justify-content: space-between;
-    font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700;
-    text-shadow: 0 1px 4px #000;
-  }
-  .hud-right { display: flex; align-items: center; gap: 8px; }
+  .hud-right { display: flex; align-items: center; gap: 6px; }
   .hud-btn {
-    background: rgba(0,0,0,.48); border: 1px solid rgba(255,255,255,.32);
-    color: #fff; border-radius: 999px; width: 32px; height: 32px;
-    display: grid; place-items: center; font-size: 13px; cursor: pointer;
+    background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.3);
+    color: #fff; border-radius: 999px; width: 30px; height: 30px;
+    display: grid; place-items: center; font-size: 12px; cursor: pointer;
   }
 
-  /* DUALSHOCK 3 CONTROLS */
-  .controls-wrap {
-    width: 100%; max-width: 820px; margin: 0 auto;
+  /* ORIGINAL-STYLE DUALSHOCK 3 TOUCH CONTROLS */
+  .ds3-overlay {
+    width: 100%; max-width: 900px; margin: 0 auto;
     transform: scale(var(--ctrl-scale)); transform-origin: bottom center;
-    display: flex; flex-direction: column; gap: 8px;
+    display: flex; flex-direction: column; gap: 6px;
   }
   .shoulders { display: flex; justify-content: space-between; }
-  .shoulder-group { display: flex; gap: 6px; }
+  .s-group { display: flex; gap: 6px; }
   .s-btn {
-    width: 50px; height: 28px; border-radius: 8px;
-    background: rgba(255,255,255, calc(var(--ctrl-opacity) * 0.24));
-    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * 0.55));
-    color: #fff; font-size: 12px; font-weight: 800;
+    width: 52px; height: 26px; border-radius: 7px;
+    background: rgba(255,255,255, calc(var(--ctrl-opacity) * .16));
+    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * .45));
+    color: #fff; font-size: 11px; font-weight: 800;
     display: grid; place-items: center; touch-action: none;
   }
-  .main-pad { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
-  .pad-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .dpad, .face-pad { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .pad-row { display: flex; align-items: center; gap: 2px; }
-  .p-btn {
+  .pad-row-main { display: flex; align-items: flex-end; justify-content: space-between; }
+  .side-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .dpad-grid, .face-grid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .mini-row { display: flex; align-items: center; gap: 2px; }
+  .d-btn {
+    width: 38px; height: 34px; border-radius: 7px;
+    background: rgba(255,255,255, calc(var(--ctrl-opacity) * .18));
+    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * .42));
+    color: #fff; font-size: 13px; display: grid; place-items: center; touch-action: none;
+  }
+  .f-btn {
     width: 40px; height: 40px; border-radius: 50%;
-    background: rgba(255,255,255, calc(var(--ctrl-opacity) * 0.26));
-    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * 0.55));
-    color: #fff; font-size: 16px; font-weight: 700;
-    display: grid; place-items: center; touch-action: none;
+    background: rgba(15, 25, 45, calc(var(--ctrl-opacity) * .65));
+    border: 1.5px solid rgba(255,255,255, calc(var(--ctrl-opacity) * .35));
+    font-size: 18px; font-weight: 700; display: grid; place-items: center; touch-action: none;
   }
-  .p-spacer { width: 30px; height: 30px; }
-  .p-btn.active, .s-btn.active, .m-btn.active {
-    background: rgba(77,115,255,.8); border-color: #fff; transform: scale(0.92);
+  .f-tri { color: var(--tri); border-color: rgba(64,217,159,.55); }
+  .f-cir { color: var(--cir); border-color: rgba(255,95,109,.55); }
+  .f-sq  { color: var(--sq);  border-color: rgba(217,123,255,.55); }
+  .f-crs { color: var(--crs); border-color: rgba(94,160,255,.55); }
+  .spacer { width: 32px; height: 32px; }
+  .d-btn.active, .f-btn.active, .s-btn.active, .m-btn.active {
+    background: rgba(100,165,255,.65); border-color: #fff; transform: scale(.92);
   }
-  .meta-group { display: flex; gap: 6px; padding-bottom: 8px; }
-  .m-btn {
-    padding: 6px 10px; border-radius: 999px; font-size: 10px; font-weight: 800;
-    background: rgba(255,255,255, calc(var(--ctrl-opacity) * 0.22));
-    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * 0.45));
-    color: #fff; touch-action: none;
-  }
-  .m-btn.ps { background: rgba(77,115,255, calc(var(--ctrl-opacity) * 0.72)); }
   .stick-base {
-    width: 56px; height: 56px; border-radius: 50%; position: relative;
-    background: rgba(255,255,255, calc(var(--ctrl-opacity) * 0.14));
-    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * 0.45));
+    width: 58px; height: 58px; border-radius: 50%; position: relative;
+    background: rgba(255,255,255, calc(var(--ctrl-opacity) * .12));
+    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * .42));
     touch-action: none;
   }
   .stick-knob {
-    width: 26px; height: 26px; border-radius: 50%; position: absolute;
+    width: 28px; height: 28px; border-radius: 50%; position: absolute;
     left: 14px; top: 14px;
-    background: rgba(255,255,255, calc(var(--ctrl-opacity) * 0.42));
-    border: 1px solid rgba(255,255,255,.7);
-    display: grid; place-items: center; font-size: 9px; font-weight: 800;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), rgba(80,105,145,.55));
+    border: 1px solid rgba(255,255,255,.65);
     pointer-events: none;
+  }
+  .center-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-bottom: 4px; }
+  .meta-btns { display: flex; align-items: center; gap: 8px; }
+  .m-btn {
+    padding: 5px 10px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: .5px;
+    background: rgba(255,255,255, calc(var(--ctrl-opacity) * .18));
+    border: 1px solid rgba(255,255,255, calc(var(--ctrl-opacity) * .4));
+    color: #fff; touch-action: none;
+  }
+  .m-btn.ps {
+    width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+    background: rgba(77,115,255, calc(var(--ctrl-opacity) * .65));
+    font-size: 11px;
+  }
+  .bottom-actions {
+    display: flex; justify-content: center; gap: 6px; margin-top: 2px;
+  }
+  .qa-btn {
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    color: #e4eeff; border-radius: 999px; padding: 4px 9px;
+    font-size: 9px; font-weight: 700; letter-spacing: .5px; cursor: pointer;
   }
 
   /* MODALS */
   .overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.74);
-    display: grid; place-items: center; padding: 20px; z-index: 30;
+    display: grid; place-items: center; padding: 20px; z-index: 40;
   }
   .modal {
-    width: 100%; max-width: 380px; background: #091327;
-    border: 1px solid rgba(122,167,255,.3); border-radius: 20px; padding: 20px;
-    max-height: 88vh; overflow-y: auto;
+    width: 100%; max-width: 360px; background: #08152b;
+    border: 1px solid rgba(120,180,255,.35); border-radius: 18px; padding: 18px;
   }
-  .modal h2 { margin: 0 0 12px; font-size: 19px; }
+  .modal h2 { margin: 0 0 10px; font-size: 18px; }
+  .url-input {
+    width: 100%; padding: 11px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.2); background: #030a18;
+    color: #fff; font-size: 14px; margin-bottom: 10px;
+  }
   .primary-btn {
-    width: 100%; border: none; border-radius: 12px; padding: 13px;
-    background: linear-gradient(135deg, #4d73ff, #6d5dfc);
-    color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    width: 100%; border: none; border-radius: 12px; padding: 12px;
+    background: linear-gradient(135deg, #4d73ff, #6d5dfc); color: #fff;
+    font-weight: 700; font-size: 14px; cursor: pointer;
   }
   .secondary-btn {
     width: 100%; border: 1px solid rgba(255,255,255,.16); border-radius: 12px;
-    padding: 11px; background: rgba(255,255,255,.06); color: #fff;
-    font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 8px;
+    padding: 10px; background: rgba(255,255,255,.06); color: #fff;
+    font-weight: 600; font-size: 13px; cursor: pointer; margin-top: 8px;
   }
-  .url-input {
-    width: 100%; padding: 12px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,.2); background: #040a18;
-    color: #fff; font-size: 14px; margin-bottom: 12px;
-  }
-  .row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 7px 0; font-size: 14px;
-  }
-  select {
-    background: #040a18; color: #fff; border: 1px solid rgba(255,255,255,.2);
-    border-radius: 8px; padding: 4px 8px;
-  }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; }
   input[type="range"] { width: 100%; accent-color: #6b9aff; }
 </style>
 </head>
@@ -253,43 +258,29 @@
     <div class="wave w3"></div>
   </div>
 
-  <!-- PS3 XMB HOME -->
+  <!-- XMB HOME -->
   <div id="xmbView">
     <div class="xmb-topbar">
-      <div class="ps3-brand">PLAYSTATION 3 · XMB</div>
-      <div class="xmb-clock" id="clock">--:--</div>
+      <div class="brand">PS3 <span>EMULATOR</span></div>
+      <div class="status-pill" id="statusPill">60 FPS · 1080p · VULKAN · --:--</div>
     </div>
 
     <div class="xmb-categories">
-      <div class="xmb-cat" data-cat="settings">
-        <div class="ico">⚙️</div>
-        <div class="lbl">Ajustes</div>
-      </div>
-      <div class="xmb-cat" data-cat="system">
-        <div class="ico">💽</div>
-        <div class="lbl">Sistema</div>
-      </div>
-      <div class="xmb-cat active" data-cat="games">
-        <div class="ico">🎮</div>
-        <div class="lbl">Juegos</div>
-      </div>
-      <div class="xmb-cat" data-cat="downloads">
-        <div class="ico">⬇️</div>
-        <div class="lbl">Descargas</div>
-      </div>
+      <div class="xmb-cat" data-cat="settings"><div class="ico">🧰</div><div class="lbl">Ajustes</div></div>
+      <div class="xmb-cat" data-cat="system"><div class="ico">💽</div><div class="lbl">Sistema</div></div>
+      <div class="xmb-cat active" data-cat="games"><div class="ico">🎮</div><div class="lbl">Games</div></div>
+      <div class="xmb-cat" data-cat="downloads"><div class="ico">⬇️</div><div class="lbl">Descargas</div></div>
     </div>
 
-    <div class="xmb-list-wrap">
-      <div id="downloadCard" class="dl-card hidden">
-        <div class="dl-head">
-          <span id="dlName">Descargando...</span>
-          <span id="dlPct" class="dl-pct">0%</span>
-        </div>
-        <div class="dl-bar-bg"><div id="dlBar" class="dl-bar-fill"></div></div>
-        <button id="cancelDlBtn" class="dl-cancel">Cancelar</button>
+    <div id="downloadCard" class="dl-card hidden">
+      <div class="dl-head">
+        <span id="dlName">Descargando...</span>
+        <span id="dlPct" style="color:#78b3ff;">0%</span>
       </div>
-      <div id="xmbContent"></div>
+      <div class="dl-bar-bg"><div id="dlBar" class="dl-bar-fill"></div></div>
     </div>
+
+    <div class="xmb-card" id="xmbContent"></div>
   </div>
 
   <input type="file" id="fileInput" accept=".iso,.pkg,.bin" class="hidden" />
@@ -297,64 +288,71 @@
   <!-- FULL SCREEN GAME VIEW -->
   <div id="gameScreen" class="hidden">
     <div class="rsx-screen" id="rsxScreen">
-      <div class="rsx-badge" id="rsxBadge">CELL BE / RSX · PANTALLA COMPLETA</div>
-      <div class="rsx-title">Motor PS3 no conectado (Vista previa XMB)</div>
-      <div class="rsx-input" id="inputReadout">Última entrada: Ninguna</div>
+      <div class="status-pill" id="rsxBadge">PS3 RSX · PANTALLA COMPLETA</div>
+      <div style="font-size:15px;font-weight:700;">Motor PS3 no conectado (Vista previa)</div>
+      <div id="inputReadout" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#b8d4ff;">Última entrada: Ninguna</div>
     </div>
 
-    <div class="game-hud">
-      <span id="hudTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Juego PS3</span>
+    <div class="hud">
+      <span id="hudTitle">Juego PS3</span>
       <div class="hud-right">
         <span id="hudFps">FPS 0</span>
-        <button class="hud-btn" id="moveCtrlBtn" title="Mover controles">✋</button>
-        <button class="hud-btn hidden" id="resetCtrlBtn" title="Restablecer">↺</button>
+        <button class="hud-btn" id="moveBtn" title="Mover controles">✋</button>
+        <button class="hud-btn hidden" id="resetPosBtn" title="Restablecer">↺</button>
         <button class="hud-btn" id="pauseBtn" title="Pausar">⏸</button>
       </div>
     </div>
 
-    <div class="controls-wrap" id="controlsWrap">
+    <div class="ds3-overlay" id="ds3Overlay">
       <div class="shoulders">
-        <div class="shoulder-group">
+        <div class="s-group">
           <div class="s-btn" data-btn="L2">L2</div>
           <div class="s-btn" data-btn="L1">L1</div>
         </div>
-        <div class="shoulder-group">
+        <div class="s-group">
           <div class="s-btn" data-btn="R1">R1</div>
           <div class="s-btn" data-btn="R2">R2</div>
         </div>
       </div>
 
-      <div class="main-pad">
-        <div class="pad-col">
-          <div class="dpad">
-            <div class="p-btn" data-btn="UP">▲</div>
-            <div class="pad-row">
-              <div class="p-btn" data-btn="LEFT">◀</div>
-              <div class="p-spacer"></div>
-              <div class="p-btn" data-btn="RIGHT">▶</div>
+      <div class="pad-row-main">
+        <div class="side-col">
+          <div class="dpad-grid">
+            <div class="d-btn" data-btn="UP">▲</div>
+            <div class="mini-row">
+              <div class="d-btn" data-btn="LEFT">◀</div>
+              <div class="spacer"></div>
+              <div class="d-btn" data-btn="RIGHT">▶</div>
             </div>
-            <div class="p-btn" data-btn="DOWN">▼</div>
+            <div class="d-btn" data-btn="DOWN">▼</div>
           </div>
-          <div class="stick-base" data-stick="L-STICK"><div class="stick-knob">L3</div></div>
+          <div class="stick-base" data-stick="L-STICK"><div class="stick-knob"></div></div>
         </div>
 
-        <div class="meta-group">
-          <div class="m-btn" data-btn="SELECT">SEL</div>
-          <div class="m-btn ps" data-btn="PS">PS</div>
-          <div class="m-btn" data-btn="START">STA</div>
+        <div class="center-meta">
+          <div class="meta-btns">
+            <div class="m-btn" data-btn="SELECT">SELECT</div>
+            <div class="m-btn ps" data-btn="PS">PS</div>
+            <div class="m-btn" data-btn="START">START</div>
+          </div>
+          <div class="bottom-actions">
+            <button class="qa-btn" id="qsBtn">QUICK SAVE</button>
+            <button class="qa-btn" id="qlBtn">QUICK LOAD</button>
+            <button class="qa-btn" id="touchToggleBtn">TOUCH OFF</button>
+          </div>
         </div>
 
-        <div class="pad-col">
-          <div class="face-pad">
-            <div class="p-btn" data-btn="TRIANGLE">△</div>
-            <div class="pad-row">
-              <div class="p-btn" data-btn="SQUARE">□</div>
-              <div class="p-spacer"></div>
-              <div class="p-btn" data-btn="CIRCLE">○</div>
+        <div class="side-col">
+          <div class="face-grid">
+            <div class="f-btn f-tri" data-btn="TRIANGLE">△</div>
+            <div class="mini-row">
+              <div class="f-btn f-sq" data-btn="SQUARE">□</div>
+              <div class="spacer"></div>
+              <div class="f-btn f-cir" data-btn="CIRCLE">○</div>
             </div>
-            <div class="p-btn" data-btn="CROSS">×</div>
+            <div class="f-btn f-crs" data-btn="CROSS">×</div>
           </div>
-          <div class="stick-base" data-stick="R-STICK"><div class="stick-knob">R3</div></div>
+          <div class="stick-base" data-stick="R-STICK"><div class="stick-knob"></div></div>
         </div>
       </div>
     </div>
@@ -364,20 +362,15 @@
   <div id="pauseOverlay" class="overlay hidden">
     <div class="modal" style="text-align:center;">
       <h2>Menú PS3</h2>
-      <p id="pauseTitle" style="color:var(--xmb-muted);font-size:13px;margin-top:-6px;"></p>
-      <button class="primary-btn" id="resumeBtn">▶ Reanudar juego</button>
-      <button class="secondary-btn" id="resetBtn">↺ Reiniciar</button>
-      <button class="secondary-btn" style="color:#ff8080;" id="exitBtn">✕ Volver al XMB</button>
+      <button class="primary-btn" id="resumeBtn">▶ Reanudar</button>
+      <button class="secondary-btn" id="exitBtn" style="color:#ff9aa3;">✕ Volver al XMB</button>
     </div>
   </div>
 
   <!-- URL MODAL -->
   <div id="urlOverlay" class="overlay hidden">
     <div class="modal">
-      <h2>Descargar juego desde URL</h2>
-      <p style="color:var(--xmb-muted);font-size:13px;margin:0 0 10px;">
-        Pega un enlace directo a un archivo <b>.iso</b>, <b>.pkg</b> o <b>.bin</b>.
-      </p>
+      <h2>Descargar desde URL</h2>
       <input type="url" id="urlInput" class="url-input" placeholder="https://ejemplo.com/juego.iso" />
       <button class="primary-btn" id="startDlBtn">⬇ Descargar (0% - 100%)</button>
       <button class="secondary-btn" id="closeUrlBtn">Cancelar</button>
@@ -388,248 +381,168 @@
   const state = {
     cat: "games",
     games: [
-      { id: 1, name: "Demo PS3 (XMB)", ext: "ISO" },
-      { id: 2, name: "Homebrew Test", ext: "PKG" }
+      { id: 1, name: "DEMO PS3 (XMB)", ext: "ISO · Playable" },
+      { id: 2, name: "HOMEBREW TEST", ext: "PKG · Playable" }
     ],
     pupInstalled: false,
-    stretchScreen: true,
-    showControls: true,
-    showFps: true,
-    res: "720p",
+    stretch: true,
     scale: 1,
-    opacity: 0.72
+    opacity: 0.78
   };
 
-  function updateClock() {
-    const d = new Date();
-    document.getElementById("clock").textContent =
-      d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  function tick() {
+    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("statusPill").textContent = `60 FPS · 1080p · VULKAN · ${t}`;
   }
-  updateClock();
-  setInterval(updateClock, 15000);
+  tick(); setInterval(tick, 15000);
 
   const xmbContent = document.getElementById("xmbContent");
   const xmbView = document.getElementById("xmbView");
   const gameScreen = document.getElementById("gameScreen");
   const rsxScreen = document.getElementById("rsxScreen");
   const inputReadout = document.getElementById("inputReadout");
-  const controlsWrap = document.getElementById("controlsWrap");
 
-  function renderXMB() {
-    document.querySelectorAll(".xmb-cat").forEach(c => {
-      c.classList.toggle("active", c.dataset.cat === state.cat);
-    });
+  function render() {
+    document.querySelectorAll(".xmb-cat").forEach(c => c.classList.toggle("active", c.dataset.cat === state.cat));
     xmbContent.innerHTML = "";
-
     if (state.cat === "games") {
-      addItem("＋", "Importar juego local", "Selecciona un archivo .ISO, .PKG o .BIN", () => {
-        document.getElementById("fileInput").click();
-      });
-      state.games.forEach(g => {
+      addItem("＋", "Importar juego local", "ISO · PKG · BIN", () => document.getElementById("fileInput").click());
+      state.games.forEach((g, idx) => {
         const el = document.createElement("div");
-        el.className = "xmb-item";
+        el.className = "xmb-item" + (idx === 0 ? " featured" : "");
         el.innerHTML = `
-          <div class="xmb-item-ico">💿</div>
-          <div class="xmb-item-info">
-            <div class="xmb-item-title">${g.name}</div>
-            <div class="xmb-item-sub">${g.ext} · PlayStation 3</div>
+          <div class="xmb-ico">💿</div>
+          <div class="xmb-info">
+            <div class="xmb-title">${g.name}</div>
+            <div class="xmb-sub">${g.ext}</div>
           </div>
-          <button class="xmb-del">Eliminar</button>
+          <button class="xmb-del">Borrar</button>
         `;
-        el.querySelector(".xmb-del").addEventListener("click", (e) => {
+        el.querySelector(".xmb-del").onclick = e => {
           e.stopPropagation();
           state.games = state.games.filter(x => x.id !== g.id);
-          renderXMB();
-        });
-        el.addEventListener("click", () => launchGame(g));
+          render();
+        };
+        el.onclick = () => launch(g);
         xmbContent.appendChild(el);
       });
     } else if (state.cat === "downloads") {
-      addItem("⬇️", "Descargar juego desde URL", "Barra de progreso del 0% al 100%", () => {
-        document.getElementById("urlInput").value = "";
+      addItem("⬇️", "Descargar juego desde URL", "Barra de progreso 0%–100%", () => {
         document.getElementById("urlOverlay").classList.remove("hidden");
       });
-      addItem("📦", "Descargar Firmware PS3UPDAT.PUP", state.pupInstalled ? "Instalado ✓" : "No instalado — toca para descargar", () => {
-        startDownload("PS3UPDAT.PUP", "PUP", true);
+      addItem("📦", "Firmware PS3UPDAT.PUP", state.pupInstalled ? "Instalado ✓" : "Toca para descargar", () => {
+        download("PS3UPDAT.PUP", "PUP", true);
       });
     } else if (state.cat === "system") {
-      addItem("💽", "Firmware del sistema (PS3UPDAT.PUP)", state.pupInstalled ? "Estado: Instalado ✓" : "Estado: No instalado", () => {
-        if (!state.pupInstalled) startDownload("PS3UPDAT.PUP", "PUP", true);
+      addItem("💽", "PS3UPDAT.PUP", state.pupInstalled ? "Estado: Instalado ✓" : "Estado: No instalado", () => {
+        if (!state.pupInstalled) download("PS3UPDAT.PUP", "PUP", true);
       });
-      addItem("📱", "Pantalla completa", state.stretchScreen ? "Activada (ajustada al celular)" : "Desactivada (16:9)", () => {
-        state.stretchScreen = !state.stretchScreen;
-        rsxScreen.classList.toggle("fitted", !state.stretchScreen);
-        renderXMB();
+      addItem("📱", "Pantalla completa", state.stretch ? "Activada (Estirada)" : "16:9 Ajustada", () => {
+        state.stretch = !state.stretch;
+        rsxScreen.classList.toggle("fitted", !state.stretch);
+        render();
       });
-    } else if (state.cat === "settings") {
+    } else {
       const box = document.createElement("div");
-      box.className = "xmb-item";
-      box.style.flexDirection = "column";
-      box.style.alignItems = "stretch";
+      box.style.padding = "8px";
       box.innerHTML = `
-        <div class="row"><span>Pantalla completa (Estirar)</span><input type="checkbox" id="sStretch" ${state.stretchScreen ? "checked" : ""} /></div>
-        <div class="row"><span>Mostrar controles</span><input type="checkbox" id="sCtrl" ${state.showControls ? "checked" : ""} /></div>
-        <div class="row"><span>Mostrar FPS</span><input type="checkbox" id="sFps" ${state.showFps ? "checked" : ""} /></div>
-        <div class="row"><span>Tamaño controles</span><span>${Math.round(state.scale * 100)}%</span></div>
-        <input type="range" id="sScale" min="0.7" max="1.25" step="0.05" value="${state.scale}" />
-        <div class="row"><span>Opacidad controles</span><span>${Math.round(state.opacity * 100)}%</span></div>
+        <div class="row"><span>Estirar pantalla</span><input type="checkbox" id="sStretch" ${state.stretch ? "checked" : ""} /></div>
+        <div class="row"><span>Tamaño botones</span><span>${Math.round(state.scale * 100)}%</span></div>
+        <input type="range" id="sScale" min="0.7" max="1.2" step="0.05" value="${state.scale}" />
+        <div class="row"><span>Opacidad botones</span><span>${Math.round(state.opacity * 100)}%</span></div>
         <input type="range" id="sOpacity" min="0.25" max="1" step="0.05" value="${state.opacity}" />
-        <div class="row"><span>Resolución RSX</span>
-          <select id="sRes">
-            <option value="360p" ${state.res === "360p" ? "selected" : ""}>360p</option>
-            <option value="720p" ${state.res === "720p" ? "selected" : ""}>720p</option>
-            <option value="1080p" ${state.res === "1080p" ? "selected" : ""}>1080p</option>
-          </select>
-        </div>
       `;
       xmbContent.appendChild(box);
-      box.querySelector("#sStretch").addEventListener("change", e => {
-        state.stretchScreen = e.target.checked;
-        rsxScreen.classList.toggle("fitted", !state.stretchScreen);
-      });
-      box.querySelector("#sCtrl").addEventListener("change", e => {
-        state.showControls = e.target.checked;
-        controlsWrap.classList.toggle("hidden", !state.showControls);
-      });
-      box.querySelector("#sFps").addEventListener("change", e => {
-        state.showFps = e.target.checked;
-      });
-      box.querySelector("#sScale").addEventListener("input", e => {
-        state.scale = parseFloat(e.target.value);
+      box.querySelector("#sStretch").onchange = e => {
+        state.stretch = e.target.checked;
+        rsxScreen.classList.toggle("fitted", !state.stretch);
+      };
+      box.querySelector("#sScale").oninput = e => {
+        state.scale = +e.target.value;
         document.documentElement.style.setProperty("--ctrl-scale", state.scale);
-      });
-      box.querySelector("#sOpacity").addEventListener("input", e => {
-        state.opacity = parseFloat(e.target.value);
+      };
+      box.querySelector("#sOpacity").oninput = e => {
+        state.opacity = +e.target.value;
         document.documentElement.style.setProperty("--ctrl-opacity", state.opacity);
-      });
-      box.querySelector("#sRes").addEventListener("change", e => {
-        state.res = e.target.value;
-      });
+      };
     }
   }
 
-  function addItem(ico, title, sub, onClick) {
+  function addItem(ico, title, sub, fn) {
     const el = document.createElement("div");
     el.className = "xmb-item";
-    el.innerHTML = `
-      <div class="xmb-item-ico">${ico}</div>
-      <div class="xmb-item-info">
-        <div class="xmb-item-title">${title}</div>
-        <div class="xmb-item-sub">${sub}</div>
-      </div>
-    `;
-    el.addEventListener("click", onClick);
+    el.innerHTML = `<div class="xmb-ico">${ico}</div><div class="xmb-info"><div class="xmb-title">${title}</div><div class="xmb-sub">${sub}</div></div>`;
+    el.onclick = fn;
     xmbContent.appendChild(el);
   }
 
   document.querySelectorAll(".xmb-cat").forEach(c => {
-    c.addEventListener("click", () => {
-      state.cat = c.dataset.cat;
-      renderXMB();
-    });
+    c.onclick = () => { state.cat = c.dataset.cat; render(); };
   });
 
-  function launchGame(g) {
+  function launch(g) {
     document.getElementById("hudTitle").textContent = g.name;
-    document.getElementById("pauseTitle").textContent = g.name;
-    document.getElementById("hudFps").textContent = state.showFps ? "FPS 0" : "";
-    document.getElementById("rsxBadge").textContent =
-      `CELL BE / RSX · ${state.res} · ${state.stretchScreen ? "PANTALLA COMPLETA" : "16:9"}`;
-    rsxScreen.classList.toggle("fitted", !state.stretchScreen);
-    controlsWrap.classList.toggle("hidden", !state.showControls);
-    inputReadout.textContent = "Última entrada: Ninguna";
+    rsxScreen.classList.toggle("fitted", !state.stretch);
     xmbView.classList.add("hidden");
     gameScreen.classList.remove("hidden");
   }
 
-  // File import
-  document.getElementById("fileInput").addEventListener("change", e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const parts = file.name.split(".");
-    const ext = parts.length > 1 ? parts.pop().toUpperCase() : "BIN";
-    state.games.push({ id: Date.now(), name: parts.join(".") || file.name, ext });
-    renderXMB();
-    e.target.value = "";
-  });
-
-  // Download progress bar (0-100%)
   let dlTimer = null;
-  function startDownload(fileName, ext, isPup = false) {
+  function download(file, ext, isPup) {
     const card = document.getElementById("downloadCard");
     const nameEl = document.getElementById("dlName");
     const pctEl = document.getElementById("dlPct");
-    const barEl = document.getElementById("dlBar");
+    const bar = document.getElementById("dlBar");
     if (dlTimer) clearInterval(dlTimer);
-    let pct = 1;
-    nameEl.textContent = `Descargando ${fileName}`;
-    pctEl.textContent = `${pct}%`;
-    barEl.style.width = `${pct}%`;
+    let p = 1;
     card.classList.remove("hidden");
+    nameEl.textContent = `Descargando ${file}`;
+    pctEl.textContent = `${p}%`; bar.style.width = `${p}%`;
     dlTimer = setInterval(() => {
-      pct = Math.min(100, pct + Math.floor(Math.random() * 6) + 3);
-      pctEl.textContent = `${pct}%`;
-      barEl.style.width = `${pct}%`;
-      if (pct >= 100) {
-        clearInterval(dlTimer);
-        dlTimer = null;
-        if (isPup) {
-          state.pupInstalled = true;
-        } else {
-          const base = fileName.replace(/\.(iso|pkg|bin)$/i, "");
-          state.games.push({ id: Date.now(), name: base, ext });
-        }
-        nameEl.textContent = `Completado: ${fileName}`;
-        renderXMB();
-        setTimeout(() => card.classList.add("hidden"), 1100);
+      p = Math.min(100, p + Math.floor(Math.random() * 7) + 3);
+      pctEl.textContent = `${p}%`; bar.style.width = `${p}%`;
+      if (p >= 100) {
+        clearInterval(dlTimer); dlTimer = null;
+        if (isPup) state.pupInstalled = true;
+        else state.games.push({ id: Date.now(), name: file.replace(/\.(iso|pkg|bin)$/i, ""), ext });
+        render();
+        setTimeout(() => card.classList.add("hidden"), 900);
       }
-    }, 100);
+    }, 90);
   }
 
-  document.getElementById("cancelDlBtn").addEventListener("click", () => {
-    if (dlTimer) { clearInterval(dlTimer); dlTimer = null; }
-    document.getElementById("downloadCard").classList.add("hidden");
-  });
-  document.getElementById("closeUrlBtn").addEventListener("click", () => {
+  document.getElementById("fileInput").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    state.games.push({ id: Date.now(), name: f.name, ext: "LOCAL · Playable" });
+    render(); e.target.value = "";
+  };
+  document.getElementById("closeUrlBtn").onclick = () => document.getElementById("urlOverlay").classList.add("hidden");
+  document.getElementById("startDlBtn").onclick = () => {
+    const v = document.getElementById("urlInput").value.trim();
+    if (!v.startsWith("http")) return alert("Ingresa una URL válida");
     document.getElementById("urlOverlay").classList.add("hidden");
-  });
-  document.getElementById("startDlBtn").addEventListener("click", () => {
-    const raw = document.getElementById("urlInput").value.trim();
-    if (!raw || (!raw.startsWith("http://") && !raw.startsWith("https://"))) {
-      alert("Ingresa una URL válida que empiece con https:// o http://");
-      return;
-    }
-    const clean = raw.split("?")[0].split("#")[0];
-    const file = clean.split("/").pop() || "juego.iso";
-    const ext = (file.split(".").pop() || "ISO").toUpperCase();
-    document.getElementById("urlOverlay").classList.add("hidden");
-    startDownload(file, ["ISO", "PKG", "BIN"].includes(ext) ? ext : "ISO", false);
-  });
+    const name = v.split("?")[0].split("/").pop() || "juego.iso";
+    download(name, "ISO · Playable", false);
+  };
 
-  // Pause overlay
-  document.getElementById("pauseBtn").addEventListener("click", () => {
-    document.getElementById("pauseOverlay").classList.remove("hidden");
-  });
-  document.getElementById("resumeBtn").addEventListener("click", () => {
-    document.getElementById("pauseOverlay").classList.add("hidden");
-  });
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    inputReadout.textContent = "Última entrada: REINICIO";
-    document.getElementById("pauseOverlay").classList.add("hidden");
-  });
-  document.getElementById("exitBtn").addEventListener("click", () => {
+  document.getElementById("pauseBtn").onclick = () => document.getElementById("pauseOverlay").classList.remove("hidden");
+  document.getElementById("resumeBtn").onclick = () => document.getElementById("pauseOverlay").classList.add("hidden");
+  document.getElementById("exitBtn").onclick = () => {
     document.getElementById("pauseOverlay").classList.add("hidden");
     gameScreen.classList.add("hidden");
     xmbView.classList.remove("hidden");
-  });
+  };
+  document.getElementById("qsBtn").onclick = () => inputReadout.textContent = "Quick Save guardado ✓";
+  document.getElementById("qlBtn").onclick = () => inputReadout.textContent = "Quick Load cargado ✓";
+  document.getElementById("touchToggleBtn").onclick = e => {
+    const hide = document.querySelector(".pad-row-main").classList.toggle("hidden");
+    e.target.textContent = hide ? "TOUCH ON" : "TOUCH OFF";
+  };
 
-  // DualShock 3 buttons
   document.querySelectorAll("[data-btn]").forEach(el => {
-    const name = el.dataset.btn;
     el.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      el.classList.add("active");
-      inputReadout.textContent = `Última entrada: ${name}`;
+      e.preventDefault(); el.classList.add("active");
+      inputReadout.textContent = `Última entrada: ${el.dataset.btn}`;
     });
     const up = () => el.classList.remove("active");
     el.addEventListener("pointerup", up);
@@ -637,66 +550,54 @@
     el.addEventListener("pointercancel", up);
   });
 
-  // Analog sticks
   document.querySelectorAll(".stick-base").forEach(base => {
     const knob = base.querySelector(".stick-knob");
-    const label = base.dataset.stick;
-    const maxR = 18;
-    let active = false;
-    function move(cx, cy) {
+    const maxR = 18; let on = false;
+    function mv(cx, cy) {
       const r = base.getBoundingClientRect();
-      let dx = cx - (r.left + r.width / 2);
-      let dy = cy - (r.top + r.height / 2);
+      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
       const d = Math.hypot(dx, dy);
       if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
-      knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      inputReadout.textContent = `Última entrada: ${label} (${(dx / maxR).toFixed(2)}, ${(dy / maxR).toFixed(2)})`;
+      knob.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      inputReadout.textContent = `${base.dataset.stick} (${(dx / maxR).toFixed(2)}, ${(dy / maxR).toFixed(2)})`;
     }
-    base.addEventListener("pointerdown", e => { active = true; base.setPointerCapture(e.pointerId); move(e.clientX, e.clientY); });
-    base.addEventListener("pointermove", e => { if (active) move(e.clientX, e.clientY); });
-    const end = () => { active = false; knob.style.transform = "translate(0px, 0px)"; };
+    base.addEventListener("pointerdown", e => { on = true; base.setPointerCapture(e.pointerId); mv(e.clientX, e.clientY); });
+    base.addEventListener("pointermove", e => { if (on) mv(e.clientX, e.clientY); });
+    const end = () => { on = false; knob.style.transform = "translate3d(0,0,0)"; };
     base.addEventListener("pointerup", end);
     base.addEventListener("pointercancel", end);
   });
 
-  // Move controls mode
-  let editControls = false;
-  const moveCtrlBtn = document.getElementById("moveCtrlBtn");
-  const resetCtrlBtn = document.getElementById("resetCtrlBtn");
-  const movableGroups = document.querySelectorAll(".pad-col, .meta-group, .shoulder-group");
-  moveCtrlBtn.addEventListener("click", () => {
-    editControls = !editControls;
-    moveCtrlBtn.textContent = editControls ? "✓" : "✋";
-    resetCtrlBtn.classList.toggle("hidden", !editControls);
-    inputReadout.textContent = editControls ? "Arrastra los botones a donde quieras" : "Posición guardada";
-    movableGroups.forEach(g => {
-      g.style.outline = editControls ? "1.5px dashed #7aa7ff" : "none";
-      g.style.borderRadius = "14px";
+  let edit = false;
+  const moveBtn = document.getElementById("moveBtn");
+  const resetPosBtn = document.getElementById("resetPosBtn");
+  const groups = document.querySelectorAll(".side-col, .center-meta, .s-group");
+  moveBtn.onclick = () => {
+    edit = !edit;
+    moveBtn.textContent = edit ? "✓" : "✋";
+    resetPosBtn.classList.toggle("hidden", !edit);
+    groups.forEach(g => g.style.outline = edit ? "1.5px dashed #78b3ff" : "none");
+  };
+  resetPosBtn.onclick = () => groups.forEach(g => { g.style.transform = ""; g.dataset.tx = 0; g.dataset.ty = 0; });
+  groups.forEach(g => {
+    g.dataset.tx = 0; g.dataset.ty = 0;
+    let d = false, sx = 0, sy = 0, bx = 0, by = 0;
+    g.addEventListener("pointerdown", e => {
+      if (!edit) return; d = true; sx = e.clientX; sy = e.clientY;
+      bx = +g.dataset.tx || 0; by = +g.dataset.ty || 0;
+      g.setPointerCapture(e.pointerId); e.stopPropagation();
     });
-  });
-  resetCtrlBtn.addEventListener("click", () => {
-    movableGroups.forEach(g => { g.style.transform = "translate(0px, 0px)"; g.dataset.tx = 0; g.dataset.ty = 0; });
-  });
-  movableGroups.forEach(group => {
-    group.dataset.tx = 0; group.dataset.ty = 0;
-    let dragging = false, sx = 0, sy = 0, bx = 0, by = 0;
-    group.addEventListener("pointerdown", e => {
-      if (!editControls) return;
-      dragging = true; sx = e.clientX; sy = e.clientY;
-      bx = parseFloat(group.dataset.tx) || 0; by = parseFloat(group.dataset.ty) || 0;
-      group.setPointerCapture(e.pointerId); e.stopPropagation();
+    g.addEventListener("pointermove", e => {
+      if (!d || !edit) return;
+      const nx = bx + e.clientX - sx, ny = by + e.clientY - sy;
+      g.dataset.tx = nx; g.dataset.ty = ny;
+      g.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
     });
-    group.addEventListener("pointermove", e => {
-      if (!dragging || !editControls) return;
-      const nx = bx + (e.clientX - sx), ny = by + (e.clientY - sy);
-      group.dataset.tx = nx; group.dataset.ty = ny;
-      group.style.transform = `translate(${nx}px, ${ny}px)`;
-    });
-    group.addEventListener("pointerup", () => dragging = false);
-    group.addEventListener("pointercancel", () => dragging = false);
+    g.addEventListener("pointerup", () => d = false);
+    g.addEventListener("pointercancel", () => d = false);
   });
 
-  renderXMB();
+  render();
 </script>
 </body>
 </html>
