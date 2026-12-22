@@ -5,6 +5,8 @@ struct ContentView: View {
     @StateObject private var library = GameLibrary()
     @State private var importPresented = false
     @State private var settingsPresented = false
+    @State private var urlPresented = false
+    @State private var downloadURLText = ""
     @State private var errorMessage: String?
 
     private let gameTypes = PS3Game.supportedExtensions.compactMap { UTType(filenameExtension: $0) }
@@ -31,19 +33,60 @@ struct ContentView: View {
                             }
                         }
 
-                        Text("Importa copias propias de PlayStation 3 desde Archivos.")
+                        Text("Importa copias propias desde Archivos o descárgalas desde una URL directa.")
                             .foregroundStyle(.secondary)
 
-                        Button {
-                            importPresented = true
-                        } label: {
-                            Label("Importar juego", systemImage: "plus")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.ps3Accent.gradient, in: RoundedRectangle(cornerRadius: 16))
+                        HStack(spacing: 12) {
+                            Button {
+                                importPresented = true
+                            } label: {
+                                Label("Importar", systemImage: "plus")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color.ps3Accent.gradient, in: RoundedRectangle(cornerRadius: 16))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                downloadURLText = ""
+                                urlPresented = true
+                            } label: {
+                                Label("Desde URL", systemImage: "arrow.down.circle.fill")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color.ps3Card, in: RoundedRectangle(cornerRadius: 16))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 16)
+                                            .stroke(Color.ps3Accent.opacity(0.45), lineWidth: 1)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(library.isDownloading)
                         }
-                        .buttonStyle(.plain)
+
+                        if library.isDownloading {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack {
+                                    Text("Descargando \(library.downloadingFileName)")
+                                        .font(.subheadline.bold())
+                                        .lineLimit(1)
+                                    Spacer()
+                                    Text("\(Int(library.downloadProgress * 100))%")
+                                        .font(.subheadline.monospacedDigit().bold())
+                                        .foregroundStyle(Color.ps3Accent)
+                                }
+                                ProgressView(value: library.downloadProgress, total: 1.0)
+                                    .tint(Color.ps3Accent)
+                                Button("Cancelar descarga", role: .destructive) {
+                                    library.cancelDownload()
+                                }
+                                .font(.caption.bold())
+                            }
+                            .padding(16)
+                            .background(Color.ps3Card, in: RoundedRectangle(cornerRadius: 16))
+                        }
 
                         if library.games.isEmpty {
                             VStack(spacing: 12) {
@@ -136,8 +179,23 @@ struct ContentView: View {
                     errorMessage = error.localizedDescription
                 }
             }
+            .alert("Descargar desde URL", isPresented: $urlPresented) {
+                TextField("https://ejemplo.com/juego.iso", text: $downloadURLText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Descargar") {
+                    library.download(from: downloadURLText) { result in
+                        if case .failure(let error) = result {
+                            errorMessage = error.localizedDescription
+                        }
+                    }
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Pega un enlace directo a un archivo .iso, .pkg o .bin que tengas derecho a usar.")
+            }
             .alert(
-                "No se pudo importar",
+                "No se pudo completar",
                 isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
             ) {
                 Button("Aceptar", role: .cancel) { errorMessage = nil }
