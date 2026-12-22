@@ -1,6 +1,14 @@
+<p align="center">
+  <img src="assets/logo.jpg" alt="Logo Emulador PS3" width="140" />
+</p>
+
 # Emulador PS3
 
 Proyecto de desarrollo de una interfaz y arquitectura modular para un emulador de **PlayStation 3 (PS3)** multiplataforma (Windows, macOS, Linux, Android y iPhone/iOS).
+
+<p align="center">
+  <img src="assets/preview.jpg" alt="Vista previa Emulador PS3 XMB" width="100%" />
+</p>
 
 > ⚠️ **Aviso importante y estado del proyecto:**
 > Actualmente este repositorio contiene la **interfaz en SwiftUI (iOS)**, la **vista previa web interactiva** (`preview/index.html`) y el protocolo base `PS3Core`. **El núcleo de emulación real (Cell BE + RSX) todavía está en desarrollo**, por lo que aún no existen instaladores compilados (`.exe`, `.apk`, `.ipa`, `.dmg`, `.AppImage`) listos para ejecutar juegos comerciales.
