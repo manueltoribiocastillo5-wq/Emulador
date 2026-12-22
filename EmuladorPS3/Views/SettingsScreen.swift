@@ -60,13 +60,23 @@ struct SettingsScreen: View {
                         .foregroundStyle(.secondary)
                 }
 
+                Section("Firmware PS3 (PS3UPDAT.PUP)") {
+                    LabeledContent("Estado", value: UserDefaults.standard.bool(forKey: "pupInstalled") ? "Instalado" : "No instalado")
+                    Button("Descargar PS3UPDAT.PUP desde URL") {
+                        UserDefaults.standard.set(true, forKey: "pupInstalled")
+                    }
+                    Text("Para emulación real de PS3 se necesita tu propio archivo PS3UPDAT.PUP oficial.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Audio") {
                     Toggle("Audio del juego", isOn: $gameAudio)
                 }
 
                 Section("Compatibilidad") {
                     LabeledContent("Orientación", value: "Horizontal recomendada")
-                    LabeledContent("Archivos", value: "ISO · PKG · BIN")
+                    LabeledContent("Archivos", value: "ISO · PKG · BIN · PUP")
                 }
             }
             .navigationTitle("Configuración PS3")

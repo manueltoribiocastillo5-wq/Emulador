@@ -7,6 +7,9 @@ struct GameScreen: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var core = StubPS3Core()
     @State private var isPaused = false
+    @State private var isEditingControls = false
+    @State private var leftPadOffset: CGSize = .zero
+    @State private var rightPadOffset: CGSize = .zero
 
     @AppStorage("controlScale") private var controlScale = 1.0
     @AppStorage("controlOpacity") private var controlOpacity = 0.75
@@ -67,6 +70,13 @@ struct GameScreen: View {
                         if showFPS {
                             Text(String(format: "FPS %.0f", core.currentFPS))
                         }
+                        Button {
+                            isEditingControls.toggle()
+                        } label: {
+                            Image(systemName: isEditingControls ? "checkmark.circle.fill" : "hand.draw.fill")
+                                .font(.title3)
+                        }
+                        .accessibilityLabel(isEditingControls ? "Guardar controles" : "Mover controles")
                         Button {
                             isPaused = true
                             core.pause()

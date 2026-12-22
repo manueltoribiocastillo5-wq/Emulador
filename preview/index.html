@@ -287,6 +287,8 @@
       <span id="hudTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Juego PS3</span>
       <div class="hud-right">
         <span id="hudFps">FPS —</span>
+        <button class="pause-btn" id="moveCtrlBtn" aria-label="Mover controles" title="Mover controles">✋</button>
+        <button class="pause-btn hidden" id="resetCtrlBtn" aria-label="Restablecer controles" title="Restablecer">↺</button>
         <button class="pause-btn" id="pauseBtn" aria-label="Pausar">⏸</button>
       </div>
     </div>
@@ -431,6 +433,16 @@
           </select>
         </div>
         <div class="row"><span>Audio del juego</span><input type="checkbox" id="optAudio" checked /></div>
+      </div>
+
+      <div class="setting-group">
+        <h3>Firmware PS3 (PS3UPDAT.PUP)</h3>
+        <div class="row"><span>Estado</span><span id="pupStatus" style="color:#ff8a80;font-weight:700;">No instalado</span></div>
+        <button class="secondary-btn" id="dlPupBtn" style="margin-top:6px;">⬇ Descargar PS3UPDAT.PUP (.pup)</button>
+        <div id="pupBarWrap" class="hidden" style="margin-top:10px;">
+          <div class="dl-head"><span>Descargando PS3UPDAT.PUP</span><span id="pupPct" class="dl-pct">0%</span></div>
+          <div class="dl-bar-bg"><div id="pupBar" class="dl-bar-fill"></div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -665,6 +677,88 @@
     };
     base.addEventListener("pointerup", end);
     base.addEventListener("pointercancel", end);
+  });
+
+  // Move / resize touch controls mode
+  let editControls = false;
+  const moveCtrlBtn = document.getElementById("moveCtrlBtn");
+  const resetCtrlBtn = document.getElementById("resetCtrlBtn");
+  const movableGroups = document.querySelectorAll(".pad-col, .meta-group, .shoulder-group");
+
+  moveCtrlBtn.addEventListener("click", () => {
+    editControls = !editControls;
+    moveCtrlBtn.textContent = editControls ? "✓" : "✋";
+    resetCtrlBtn.classList.toggle("hidden", !editControls);
+    inputReadout.textContent = editControls
+      ? "Modo mover activo: arrastra cualquier grupo de botones"
+      : "Posición de controles guardada";
+    movableGroups.forEach(g => {
+      g.style.outline = editControls ? "1.5px dashed #4d73ff" : "none";
+      g.style.borderRadius = "14px";
+    });
+  });
+
+  resetCtrlBtn.addEventListener("click", () => {
+    movableGroups.forEach(g => {
+      g.style.transform = "translate(0px, 0px)";
+      g.dataset.tx = "0";
+      g.dataset.ty = "0";
+    });
+    inputReadout.textContent = "Controles restablecidos";
+  });
+
+  movableGroups.forEach(group => {
+    group.dataset.tx = "0";
+    group.dataset.ty = "0";
+    let dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+    group.addEventListener("pointerdown", (e) => {
+      if (!editControls) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      baseX = parseFloat(group.dataset.tx) || 0;
+      baseY = parseFloat(group.dataset.ty) || 0;
+      group.setPointerCapture(e.pointerId);
+      e.stopPropagation();
+    });
+    group.addEventListener("pointermove", (e) => {
+      if (!dragging || !editControls) return;
+      const nx = baseX + (e.clientX - startX);
+      const ny = baseY + (e.clientY - startY);
+      group.dataset.tx = nx;
+      group.dataset.ty = ny;
+      group.style.transform = `translate(${nx}px, ${ny}px)`;
+    });
+    const stopDrag = () => { dragging = false; };
+    group.addEventListener("pointerup", stopDrag);
+    group.addEventListener("pointercancel", stopDrag);
+  });
+
+  // PS3UPDAT.PUP Firmware download
+  let pupTimer = null;
+  document.getElementById("dlPupBtn").addEventListener("click", () => {
+    const barWrap = document.getElementById("pupBarWrap");
+    const bar = document.getElementById("pupBar");
+    const pctEl = document.getElementById("pupPct");
+    const statusEl = document.getElementById("pupStatus");
+    if (pupTimer) clearInterval(pupTimer);
+    let pct = 1;
+    barWrap.classList.remove("hidden");
+    pctEl.textContent = `${pct}%`;
+    bar.style.width = `${pct}%`;
+    pupTimer = setInterval(() => {
+      pct = Math.min(100, pct + Math.floor(Math.random() * 7) + 3);
+      pctEl.textContent = `${pct}%`;
+      bar.style.width = `${pct}%`;
+      if (pct >= 100) {
+        clearInterval(pupTimer);
+        pupTimer = null;
+        statusEl.textContent = "Instalado ✓";
+        statusEl.style.color = "#69f0ae";
+        setTimeout(() => barWrap.classList.add("hidden"), 900);
+      }
+    }, 100);
   });
 
   renderLibrary();
